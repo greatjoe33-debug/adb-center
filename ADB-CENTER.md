@@ -10,8 +10,9 @@ and uses the strongest privilege available: **root → Shizuku → wireless ADB*
 
 ```bash
 # in Termux, after installing the apps in §3.1
-pkg install -y git
-git clone https://github.com/<you>/adb-center ~/adb-center
+pkg install -y git gh
+gh auth login                      # repo is private: log in first (or use a token)
+gh repo clone greatjoe33-debug/adb-center ~/adb-center
 bash ~/adb-center/install.sh
 adbc pair <pair-port> <code>      # Wireless debugging > Pair device with pairing code
 adbc connect                       # finds the port automatically
@@ -187,7 +188,7 @@ adb-center/
 ├── lib/
 │   ├── backend.sh           # detects root / rish / adb, exposes run()
 │   ├── ui.sh                # colors, menus, confirm prompts
-│   └── log.sh               # logging to ~/.adbc/logs
+│   └── config.sh            # ~/.adbc/config get/set + log() to ~/.adbc/logs/adbc.log
 ├── modules/
 │   ├── connect.sh           # pair, connect, reconnect, fixed port
 │   ├── apps.sh              # list, install APK, uninstall/disable for user, grant perms
@@ -198,7 +199,8 @@ adb-center/
 │   └── shizuku.sh           # start Shizuku via adb, check status
 ├── lists/
 │   ├── samsung-s23-safe.txt      # safe-to-disable bloat for SM-S911W
-│   └── samsung-s23-optional.txt  # features some people use — review first
+│   ├── samsung-s23-optional.txt  # features some people use — review first
+│   └── keep.txt                  # protected apps, never debloated (§10)
 ├── boot/
 │   └── 00-start.sh          # copied to ~/.termux/boot/
 └── macrodroid/
@@ -336,14 +338,16 @@ for single quick commands without Termux.
 
 ## 8. Build Order (milestones)
 
+☑ = code written (not yet tested on the phone). 1, 7 and 9 happen on the device.
+
 1. ☐ Phone setup (§3) — `adb devices`, `rish -c id`, (opt) `su -c id` all work
-2. ☐ `lib/backend.sh` + `adbc status`
-3. ☐ `modules/connect.sh` + `modules/shizuku.sh`
-4. ☐ `modules/apps.sh` + `modules/device.sh`
-5. ☐ Interactive menu in `bin/adbc`
-6. ☐ `install.sh` + boot script
+2. ☑ `lib/backend.sh` + `adbc status`
+3. ☑ `modules/connect.sh` + `modules/shizuku.sh`
+4. ☑ `modules/apps.sh` + `modules/device.sh`
+5. ☑ Interactive menu in `bin/adbc`
+6. ☑ `install.sh` + boot script
 7. ☐ MacroDroid macros (§6)
-8. ☐ `debloat.sh`, `backup.sh`, `tweaks.sh`
+8. ☑ `debloat.sh`, `backup.sh`, `tweaks.sh`
 9. ☐ Test matrix: root / Shizuku-only / adb-only
 
 ---
