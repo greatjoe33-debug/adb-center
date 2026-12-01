@@ -28,8 +28,7 @@ ADB Center — usage: adbc [command] [args] [--yes] [--backend=root|rish|adb]
 
   (no command)                 interactive menu
   status                       device + backend summary
-  pair                         pair wireless debugging (first time): QR > photo > typed
-  pair <port>|<ip:port> <code> pair directly (port alone = this phone)
+  pair <port> <code>           pair wireless debugging (first time)
   connect [port|ip:port]       connect wireless adb (mDNS > saved port > port scan)
   autoconnect [seconds]        retry connect (default 180s) then start Shizuku; for boot/MacroDroid
   fixport [port]               switch adb to fixed port 5555 until reboot
@@ -70,7 +69,7 @@ EOF
       case $c in
         1) cmd_status ;;
         2) cmd_connect "$(ask 'port (blank = auto)')" ;;
-        3) cmd_pair ;;
+        3) cmd_pair "$(ask 'pairing port')" "$(ask 'pairing code')" ;;
         4) cmd_shizuku start ;;
         5) cmd_app list user | ${PAGER:-less} ;;
         6) cmd_app find "$(ask 'search')" ;;

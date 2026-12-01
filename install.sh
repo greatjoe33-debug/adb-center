@@ -12,8 +12,6 @@ fi
 say "Installing packages"
 pkg update -y
 pkg install -y android-tools openssh git termux-api jq curl coreutils grep sed gawk procps less nmap
-# optional: 'adbc pair' QR code (qrencode) and photo/OCR (tesseract) methods
-pkg install -y libqrencode tesseract || say "libqrencode/tesseract not installed: adbc pair falls back to typing"
 
 say "Linking adbc into \$PREFIX/bin"
 chmod +x "$ROOT/bin/adbc" "$ROOT"/boot/*.sh
@@ -67,7 +65,7 @@ EOT
 [ -d "$HOME/storage" ] || termux-setup-storage || true
 
 say "Done. Next:"
-echo "  1) adbc pair                 (choose 3 = this phone; Wireless debugging > Pair device with pairing code)"
+echo "  1) adbc pair <port> <code>   (Wireless debugging > Pair device with pairing code)"
 echo "  2) adbc connect"
 echo "  3) adbc shizuku start"
 echo "  4) adbc tweak keepalive"

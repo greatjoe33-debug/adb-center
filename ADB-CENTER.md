@@ -14,7 +14,7 @@ pkg install -y git gh
 gh auth login                      # repo is private: log in first (or use a token)
 gh repo clone greatjoe33-debug/adb-center ~/adb-center
 bash ~/adb-center/install.sh
-adbc pair                          # 3 = this phone; or: adbc pair <pair-port> <code>
+adbc pair <pair-port> <code>      # Wireless debugging > Pair device with pairing code
 adbc connect                       # finds the port automatically
 adbc shizuku start
 adbc tweak keepalive
@@ -104,14 +104,6 @@ adb pair 127.0.0.1:<PAIR_PORT> <6-digit-code>
 adb connect 127.0.0.1:<CONNECT_PORT>     # port shown on Wireless debugging main screen
 adb devices                               # should list the device
 ```
-
-`adbc pair` does the same interactively. For **another device** on the same Wi-Fi it tries,
-in order: **QR code** (shown in Termux, scanned by the device under *Pair device with QR code*,
-found over mDNS), **photo** of its *Pair device with pairing code* dialog
-(`termux-camera-photo` + `tesseract`; IP, port and code are shown for confirmation first),
-then **typing**. QR and photo need `pkg install libqrencode tesseract` and the Termux:API app.
-**Android 10 and older** have no Wireless debugging: run `adb tcpip 5555` once from a
-computer over USB, then `adbc connect <ip>:5555`. USB adb from Termux needs root (tested: fails).
 
 5. (Optional) lock a fixed port until next reboot:
 

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Wireless debugging: connect, autoconnect (boot/MacroDroid), fixed port.
+# Wireless debugging: pair, connect, autoconnect (boot/MacroDroid), fixed port.
 #
 # Non-root: the Wireless debugging port is random and changes after every reboot
 # and Wi-Fi reconnect. Discovery order:
@@ -12,6 +12,12 @@
 export ADB_MDNS=1   # per Google's docs: make sure adb's mDNS discovery is on
 
 adb_t() { timeout "${ADBC_ADB_TIMEOUT:-8}" adb "$@" </dev/null; }
+
+cmd_pair() {
+  [ $# -ge 2 ] || die "usage: adbc pair <pair-port> <6-digit-code>
+  (Settings > Developer options > Wireless debugging > Pair device with pairing code)"
+  adb_t pair "127.0.0.1:$1" "$2"
+}
 
 # try_connect host:port -> 0 on success, saves it
 try_connect() {
@@ -60,7 +66,7 @@ cmd_connect() {
   if connect_once; then ok "connected: $(adb_pick_serial)"; return 0; fi
   die "no wireless debugging port found.
   - Is Wireless debugging ON? (Developer options, Wi-Fi must be connected)
-  - Paired yet? adbc pair
+  - Paired yet? adbc pair <port> <code>
   - Check mDNS: adb server-status  (want mdns_enabled: true)
   - Or type the port shown on the Wireless debugging screen: adbc connect <port>"
 }
