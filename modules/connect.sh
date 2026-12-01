@@ -87,6 +87,11 @@ cmd_autoconnect() {
   trap "rm -rf '$lock'" EXIT
 
   start=$SECONDS
+  # Master switch (adbc wifi off): don't reconnect; undo a macro that turned it back on.
+  if [ "$(cfg_get adb_auto on)" = off ]; then
+    adb_wifi_set 0 || true
+    info "auto-reconnect is off (adbc wifi on to allow)"; return 0
+  fi
   # Shizuku might already be up (started from its own app) — then adb isn't needed.
   if have_rish; then ok "Shizuku already running"; notify "Shizuku running"; return 0; fi
   until connect_once; do
@@ -115,3 +120,45 @@ cmd_fixport() {
 }
 
 cmd_disconnect() { adb_t disconnect || true; cfg_set adb_serial ""; }
+
+# wifi on|off|status — master switch for Wireless debugging.
+# off: turns Wireless debugging OFF, disconnects, and makes boot/autoconnect stay off
+#      (even if a MacroDroid macro turns it back on, the next autoconnect turns it off again).
+# on:  allows it again, turns it ON (if a backend can), then autoconnects.
+adb_wifi_set() {
+  # Prefer root/rish: turning it off through adb kills that same connection (still works).
+  ADBC_BACKEND='' detect_backend
+  if [ "$ADBC_BACKEND" = none ]; then return 1; fi
+  run "settings put global adb_wifi_enabled $1" >/dev/null 2>&1 || true
+}
+
+adb_wifi_state() {
+  local v
+  v=$(run "settings get global adb_wifi_enabled" 2>/dev/null | tr -d '\r') || true
+  case $v in 1) echo on ;; 0) echo off ;; *) echo unknown ;; esac
+}
+
+cmd_wifi() {
+  case ${1:-status} in
+    off)
+      cfg_set adb_auto off
+      if adb_wifi_set 0; then ok "Wireless debugging turned OFF"
+      else warn "no backend: turn Wireless debugging off by hand (Developer options)"; fi
+      adb_t disconnect >/dev/null 2>&1 || true
+      cfg_set adb_serial ""
+      timeout 5 adb kill-server >/dev/null 2>&1 || true
+      ok "auto-reconnect disabled (boot + MacroDroid). Undo: adbc wifi on" ;;
+    on)
+      cfg_set adb_auto on
+      if adb_wifi_set 1; then ok "Wireless debugging turned ON"
+      else info "turn Wireless debugging ON in Developer options (no backend to do it)"; fi
+      cmd_autoconnect "${2:-60}" ;;
+    status)
+      echo "auto-reconnect : $(cfg_get adb_auto on)"
+      detect_backend
+      if [ "$ADBC_BACKEND" != none ]; then echo "wireless debug : $(adb_wifi_state)"
+      else echo "wireless debug : unknown (no backend)"; fi
+      echo "adb connection : $(adb_pick_serial 2>/dev/null || echo none)" ;;
+    *) die "usage: adbc wifi on|off|status" ;;
+  esac
+}

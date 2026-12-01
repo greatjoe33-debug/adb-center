@@ -33,6 +33,7 @@ ADB Center — usage: adbc [command] [args] [--yes] [--backend=root|rish|adb]
   autoconnect [seconds]        retry connect (default 180s) then start Shizuku; for boot/MacroDroid
   fixport [port]               switch adb to fixed port 5555 until reboot
   disconnect
+  wifi on|off|status           Wireless debugging master switch (off = stays off, even at boot)
   shizuku status|start
   app ...                      adbc app help
   device ...                   adbc device help
@@ -103,6 +104,7 @@ main() {
     autoconnect) cmd_autoconnect "$@" ;;
     fixport)    cmd_fixport "$@" ;;
     disconnect) cmd_disconnect ;;
+    wifi)       cmd_wifi "$@" ;;
     shizuku)    cmd_shizuku "$@" ;;
     app)        cmd_app "$@" ;;
     device)     cmd_device "$@" ;;

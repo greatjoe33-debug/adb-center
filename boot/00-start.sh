@@ -18,8 +18,11 @@ sshd
 {
   echo "=== boot $(date '+%F %T') ==="
 
+  # `adbc wifi off` sets adb_auto=off: then leave Wireless debugging alone.
+  AUTO=$(grep -m1 '^adb_auto=' "$HOME/.adbc/config" 2>/dev/null | cut -d= -f2)
+
   # ROOT ONLY (skipped on unrooted phones): turn on Wireless debugging + lock port 5555.
-  if timeout 5 su -c true >/dev/null 2>&1; then
+  if [ "$AUTO" != off ] && timeout 5 su -c true >/dev/null 2>&1; then
     timeout 15 su -c 'settings put global adb_wifi_enabled 1; setprop service.adb.tcp.port 5555; stop adbd; start adbd'
   fi
 
