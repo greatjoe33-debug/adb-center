@@ -14,7 +14,7 @@ pkg install -y git gh
 gh auth login                      # repo is private: log in first (or use a token)
 gh repo clone greatjoe33-debug/adb-center ~/adb-center
 bash ~/adb-center/install.sh
-adbc pair <pair-port> <code>      # Wireless debugging > Pair device with pairing code
+adbc pair                          # 3 = this phone; or: adbc pair <pair-port> <code>
 adbc connect                       # finds the port automatically
 adbc shizuku start
 adbc tweak keepalive
@@ -104,6 +104,14 @@ adb pair 127.0.0.1:<PAIR_PORT> <6-digit-code>
 adb connect 127.0.0.1:<CONNECT_PORT>     # port shown on Wireless debugging main screen
 adb devices                               # should list the device
 ```
+
+`adbc pair` does the same interactively. For **another device** on the same Wi-Fi it tries,
+in order: **QR code** (shown in Termux, scanned by the device under *Pair device with QR code*,
+found over mDNS), **photo** of its *Pair device with pairing code* dialog
+(`termux-camera-photo` + `tesseract`; IP, port and code are shown for confirmation first),
+then **typing**. QR and photo need `pkg install libqrencode tesseract` and the Termux:API app.
+**Android 10 and older** have no Wireless debugging: run `adb tcpip 5555` once from a
+computer over USB, then `adbc connect <ip>:5555`. USB adb from Termux needs root (tested: fails).
 
 5. (Optional) lock a fixed port until next reboot:
 
@@ -340,15 +348,15 @@ for single quick commands without Termux.
 
 ☑ = code written (not yet tested on the phone). 1, 7 and 9 happen on the device.
 
-1. ☐ Phone setup (§3) — `adb devices`, `rish -c id`, (opt) `su -c id` all work
-2. ☑ `lib/backend.sh` + `adbc status`
-3. ☑ `modules/connect.sh` + `modules/shizuku.sh`
-4. ☑ `modules/apps.sh` + `modules/device.sh`
+1. ✅ Phone setup (§3) — `adb devices` + `rish -c id` work (unrooted, no `su`)
+2. ✅ `lib/backend.sh` + `adbc status` — tested (adb + rish)
+3. ✅ `modules/connect.sh` + `modules/shizuku.sh` — tested
+4. ✅ `modules/apps.sh` + `modules/device.sh` — tested
 5. ☑ Interactive menu in `bin/adbc`
 6. ☑ `install.sh` + boot script
-7. ☐ MacroDroid macros (§6)
-8. ☑ `debloat.sh`, `backup.sh`, `tweaks.sh`
-9. ☐ Test matrix: root / Shizuku-only / adb-only
+7. ✅ MacroDroid macros (§6) — tested on the phone, working
+8. ✅ `debloat.sh`, `backup.sh`, `tweaks.sh` — tested on the phone, working
+9. ✅ Test matrix: Shizuku ✅ · adb ✅ · root n/a (not rooted) — tested 2026-12-01, SM-S911W, Android 17 / One UI 9.0
 
 ---
 
