@@ -57,8 +57,8 @@ cat <<'EOT'
       "Run commands in Termux environment" > Allow
    2. Settings > Apps > Termux > "Appear on top" > Allow
       (otherwise Termux can't start from background Intents and fails silently)
-   3. Settings > Battery > Background usage limits > Never sleeping apps:
-      add Termux, Termux:Boot, Shizuku, MacroDroid
+   3. Termux, Termux:Boot, Shizuku, MacroDroid: App info > Battery > Unrestricted
+      (or Never sleeping apps). Turn off "Pause app activity if unused".
    4. Open Termux:Boot once so Android lets it run at boot.
 
 EOT

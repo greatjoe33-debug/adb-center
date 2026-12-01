@@ -50,7 +50,7 @@ cmd_tweak() {
         run "dumpsys deviceidle whitelist +$p" >/dev/null && ok "doze-exempt: $p" || warn "skip $p"
         run "cmd appops set $p RUN_ANY_IN_BACKGROUND allow" || true
       done
-      info "Also add them in Settings > Battery > Background usage limits > Never sleeping apps" ;;
+      info "Also set each to App info > Battery > Unrestricted (or Never sleeping apps)" ;;
     macrodroid-perms)
       run "pm grant com.arlosoft.macrodroid android.permission.WRITE_SECURE_SETTINGS" &&
         ok "MacroDroid can now change secure/global settings (e.g. adb_wifi_enabled)" ;;

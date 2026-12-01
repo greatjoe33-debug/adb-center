@@ -365,8 +365,10 @@ for single quick commands without Termux.
 
 ## 10. Galaxy S23 (SM-S911W) Notes
 
-- **Never sleeping apps** — One UI kills background apps hard. Settings → Battery →
-  Background usage limits → *Never sleeping apps*: add Termux, Shizuku, MacroDroid.
+- **Battery** — One UI kills background apps hard. For Termux, Termux:Boot, Shizuku and
+  MacroDroid: App info → Battery → **Unrestricted** (or add them to *Never sleeping apps*;
+  apps already Unrestricted may not be listed there — that's fine). Also turn off
+  *Put unused apps to sleep* and each app's *Pause app activity if unused*.
   Also run `adbc tweak keepalive`.
 - **Auto Blocker** (One UI 6+, Settings → Security and privacy) blocks commands over
   **USB** and sideloaded APKs. Wireless debugging still works; turn it off if USB adb

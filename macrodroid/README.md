@@ -11,8 +11,10 @@ Every macro runs `adbc` through Termux's `RUN_COMMAND` intent, so all logic stay
    > Without "Appear on top" (draw over other apps), Android blocks Termux from starting
    > from a background Intent. MacroDroid shows the action as done, but **nothing runs and
    > no error appears**. If a macro "does nothing", check this first.
-4. Settings → Battery → Background usage limits → **Never sleeping apps**: add
-   Termux, Termux:Boot, Shizuku, MacroDroid. Then run `adbc tweak keepalive`.
+4. Termux, Termux:Boot, Shizuku, MacroDroid: App info → Battery → **Unrestricted**
+   (or add them to *Never sleeping apps*; apps already Unrestricted may not be listed
+   there, which is fine). Turn off *Pause app activity if unused* for each.
+   Then run `adbc tweak keepalive`.
 5. `adbc tweak macrodroid-perms` (once, while adb or Shizuku works). Grants MacroDroid
    `WRITE_SECURE_SETTINGS`, so it can turn **Wireless debugging** on by itself after
    a reboot. This is what makes the unrooted setup hands-free.
