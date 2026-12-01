@@ -1,0 +1,37 @@
+# NEVER debloated — `adbc debloat` skips these even if a list contains them.
+# Add your own in ~/.adbc/keep.txt (same format).
+
+# --- Good Lock + the modules you use ---
+com.samsung.android.goodlock               # Good Lock
+com.samsung.android.app.homestar           # Home Up
+com.samsung.android.qstuner                # QuickStar
+com.samsung.android.keyscafe               # Keys Cafe
+com.samsung.android.themedesigner          # Theme Park
+com.samsung.android.app.galaxyregistry     # RegiStar
+
+# --- What those modules plug into ---
+com.sec.android.app.samsungapps            # Galaxy Store (Good Lock install/updates)
+com.sec.android.app.launcher               # One UI Home (Home Up)
+com.android.systemui                       # status bar / quick panel (QuickStar)
+com.samsung.android.honeyboard             # Samsung Keyboard (Keys Cafe)
+com.samsung.android.themestore             # Galaxy Themes (Theme Park applies through it)
+com.samsung.android.themecenter            # Theme engine
+com.samsung.android.app.aodservice         # Always On Display / lock screen (Theme Park)
+
+# --- Modes and Routines ---
+com.samsung.android.app.routines           # Modes and Routines
+com.samsung.android.ipsgeofence            # location / Wi-Fi place triggers
+com.samsung.android.rubin.app              # Customization Service (learned places, routine suggestions)
+
+# --- Core Samsung ---
+com.samsung.android.mobileservice          # Samsung Experience Service (account)
+com.osp.app.signin                         # Samsung account
+com.samsung.android.lool                   # Device care
+com.sec.android.app.SecSetupWizard
+
+# --- This toolkit ---
+com.termux
+com.termux.boot
+com.termux.api
+moe.shizuku.privileged.api
+com.arlosoft.macrodroid

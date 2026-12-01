@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# ADB Center — main entry. No args = interactive menu.
+set -euo pipefail
+
+ADBC_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export ADBC_ROOT
+export PATH="$HOME/.local/bin:$PATH"   # rish lives here (also when run by MacroDroid)
+for f in "$ADBC_ROOT"/lib/*.sh "$ADBC_ROOT"/modules/*.sh; do
+  # shellcheck source=/dev/null
+  source "$f"
+done
+mkdir -p "$ADBC_HOME/logs"
+
+# Global flags (anywhere on the line): -y/--yes, --backend=root|rish|adb
+args=()
+for a in "$@"; do
+  case $a in
+    -y|--yes) ADBC_YES=1 ;;
+    --backend=*) ADBC_FORCE_BACKEND=${a#*=} ;;
+    *) args+=("$a") ;;
+  esac
+done
+set -- "${args[@]+"${args[@]}"}"
+
+usage() {
+  cat <<'EOF'
+ADB Center — usage: adbc [command] [args] [--yes] [--backend=root|rish|adb]
+
+  (no command)                 interactive menu
+  status                       device + backend summary
+  pair <port> <code>           pair wireless debugging (first time)
+  connect [port|ip:port]       connect wireless adb (mDNS > saved port > port scan)
+  autoconnect [seconds]        retry connect (default 180s) then start Shizuku; for boot/MacroDroid
+  fixport [port]               switch adb to fixed port 5555 until reboot
+  disconnect
+  shizuku status|start
+  app ...                      adbc app help
+  device ...                   adbc device help
+  tweak ...                    adbc tweak help
+  debloat ...                  adbc debloat help
+  backup apks|settings|packages
+  shell <command...>           run raw command with the best backend
+  log                          show last 40 log lines
+EOF
+}
+
+pause() { [ -t 0 ] && read -r -p "-- enter to continue --" _ || true; }
+ask()   { local r; read -r -p "$1: " r; printf '%s' "$r"; }
+
+menu() {
+  while true; do
+    detect_backend
+    clear 2>/dev/null || true
+    cat <<EOF
+${C_B}=== ADB Center ===${C_0}   backend: ${C_G}${ADBC_BACKEND}${C_0}
+ 1) Status                 9) Preview debloat (S23 safe)
+ 2) Connect wireless ADB  10) Apply debloat (S23 safe)
+ 3) Pair (first time)     11) Restore debloated apps
+ 4) Start Shizuku         12) Find carrier bloat
+ 5) List user apps        13) Animation speed
+ 6) Find app              14) Keep-alive (Termux/Shizuku/MacroDroid)
+ 7) Disable app           15) Screenshot
+ 8) Enable app            16) Backup APKs
+ s) Shell command          q) Quit
+EOF
+    local c; read -r -p "> " c || exit 0
+    # Each action runs in a subshell so an error returns to the menu.
+    (
+      case $c in
+        1) cmd_status ;;
+        2) cmd_connect "$(ask 'port (blank = auto)')" ;;
+        3) cmd_pair "$(ask 'pairing port')" "$(ask 'pairing code')" ;;
+        4) cmd_shizuku start ;;
+        5) cmd_app list user | ${PAGER:-less} ;;
+        6) cmd_app find "$(ask 'search')" ;;
+        7) cmd_app disable "$(ask 'package')" ;;
+        8) cmd_app enable "$(ask 'package')" ;;
+        9) cmd_debloat preview samsung-s23-safe ;;
+        10) cmd_debloat apply samsung-s23-safe ;;
+        11) cmd_debloat restore ;;
+        12) cmd_debloat carrier ;;
+        13) cmd_tweak anim "$(ask 'scale 0 / 0.5 / 1')" ;;
+        14) cmd_tweak keepalive ;;
+        15) cmd_device screenshot ;;
+        16) cmd_backup apks ;;
+        s|S) run "$(ask 'command')" ;;
+        q|Q|0) exit 0 ;;
+        *) warn "unknown option" ;;
+      esac
+    ) || true
+    [[ $c =~ ^[qQ0]$ ]] && exit 0
+    pause
+  done
+}
+
+main() {
+  local cmd=${1:-menu}; shift || true
+  case $cmd in
+    menu)       menu ;;
+    status)     cmd_status ;;
+    pair)       cmd_pair "$@" ;;
+    connect)    cmd_connect "$@" ;;
+    autoconnect) cmd_autoconnect "$@" ;;
+    fixport)    cmd_fixport "$@" ;;
+    disconnect) cmd_disconnect ;;
+    shizuku)    cmd_shizuku "$@" ;;
+    app)        cmd_app "$@" ;;
+    device)     cmd_device "$@" ;;
+    tweak)      cmd_tweak "$@" ;;
+    debloat)    cmd_debloat "$@" ;;
+    backup)     cmd_backup "$@" ;;
+    shell)      [ $# -gt 0 ] || die "usage: adbc shell <command>"; run "$*" ;;
+    log)        tail -n 40 "$ADBC_HOME/logs/adbc.log" 2>/dev/null || info "no log yet" ;;
+    help|-h|--help) usage ;;
+    *) usage; die "unknown command: $cmd" ;;
+  esac
+}
+
+main "$@"

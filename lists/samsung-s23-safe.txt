@@ -1,0 +1,43 @@
+# Galaxy S23 (SM-S911W, Canada) — SAFE tier, audited 2026-12-01
+# Apply: adbc debloat preview samsung-s23-safe  ->  adbc debloat apply samsung-s23-safe
+# Undo:  adbc debloat restore
+#
+# Audit: none of these is a dependency of Good Lock (Home Up, QuickStar, Keys Cafe,
+# Theme Park, RegiStar) or of Modes and Routines. lists/keep.txt also blocks those
+# apps and their dependencies from ever being disabled.
+# Known side effects are noted per line.
+
+# --- Facebook / Microsoft / partner preloads ---
+com.facebook.katana                     # Facebook
+com.facebook.system                     # Facebook App Installer
+com.facebook.appmanager                 # Facebook App Manager
+com.facebook.services                   # Facebook Services
+com.linkedin.android                    # LinkedIn
+com.netflix.partner.activation          # Netflix activation stub
+com.netflix.mediaclient                 # Netflix (reinstall from Play if wanted)
+
+# --- Bixby voice + vision ---
+# Side effect: Routine actions that run a Bixby command stop working; all other
+# Routine triggers/actions are unaffected. Side key "press and hold" falls back to
+# Power-off menu; RegiStar side-key / back-tap actions keep working.
+com.samsung.android.bixby.agent         # Bixby Voice
+com.samsung.android.bixby.wakeup        # "Hi Bixby" wake word
+com.samsung.android.bixbyvision.framework  # Bixby Vision (Camera lens mode)
+com.samsung.android.visionintelligence  # Bixby Vision
+
+# --- AR / emoji / stickers ---
+com.samsung.android.ardrawing           # AR Doodle
+com.samsung.android.aremoji             # AR Emoji camera
+com.samsung.android.aremojieditor       # AR Emoji editor
+com.samsung.android.arzone              # AR Zone
+com.samsung.android.livestickers        # Live stickers
+com.sec.android.mimage.avatarstickers   # AR Emoji stickers
+
+# --- Promo / tips / feedback ---
+com.samsung.android.app.tips            # Tips
+com.samsung.android.tvplus              # Samsung TV Plus
+com.samsung.android.app.spage           # Samsung Free (left home panel; Home Up unaffected)
+com.samsung.android.voc                 # Samsung Members
+com.samsung.android.mateagent           # Galaxy Friends
+com.sec.android.app.chromecustomizations  # Chrome partner bookmarks
+com.samsung.android.kidsinstaller       # Samsung Kids installer

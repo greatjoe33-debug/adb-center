@@ -1,0 +1,39 @@
+# Galaxy S23 (SM-S911W) — OPTIONAL tier: real features some people use.
+# Modes and Routines + Good Lock deps are protected by keep.txt.
+# Copy this file, delete lines you want to KEEP, then:
+#   adbc debloat preview my-list.txt  ->  adbc debloat apply my-list.txt
+
+# --- Google extras ---
+com.google.android.apps.tachyon         # Google Meet (Duo)
+com.google.android.apps.youtube.music
+com.google.android.videos               # Google TV
+com.google.android.apps.photos          # Google Photos (keep if you back up photos!)
+
+# --- Microsoft ---
+com.microsoft.skydrive                  # OneDrive (Gallery sync uses it)
+com.microsoft.appmanager                # Link to Windows
+com.samsung.android.mdx                 # Link to Windows service
+
+# --- Samsung apps ---
+com.sec.android.app.sbrowser            # Samsung Internet
+com.samsung.android.email.provider      # Samsung Email
+com.samsung.android.calendar            # Samsung Calendar
+com.samsung.android.app.reminder        # Reminder
+com.samsung.android.app.notes           # Samsung Notes
+com.samsung.android.app.watchmanager    # Galaxy Wearable (needed for Galaxy Watch/Buds!)
+com.sec.android.app.shealth             # Samsung Health
+com.samsung.android.spay                # Samsung Wallet / Pay
+com.samsung.android.samsungpass         # Samsung Pass (saved passwords!)
+com.samsung.android.game.gamehome       # Game Launcher
+com.samsung.android.game.gametools      # Game Booster overlay
+com.samsung.android.da.daagent          # Dual Messenger
+com.samsung.android.service.peoplestripe  # Edge panel: People
+com.samsung.android.stickercenter       # keyboard stickers
+
+# --- Moved here from SAFE during audit (role not certain enough to guarantee) ---
+com.samsung.android.app.settings.bixby  # Bixby settings page
+com.samsung.systemui.bixby2             # Bixby hooks in SystemUI
+# (Customization Service / rubin is in keep.txt: Modes and Routines uses it)
+
+# --- Third-party preloads ---
+com.spotify.music
