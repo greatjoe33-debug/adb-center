@@ -395,3 +395,37 @@ for single quick commands without Termux.
   working for good, even after re-locking. Shizuku gives you ~90% of what adbc does
   without root — stay unrooted unless you need `/data` access or fixed adb at boot.
 - **Download mode** (for Odin/firmware): `adbc device reboot download` (root or adb backend).
+
+---
+
+## 11. Reused tools (licence and last update, checked 2026-12-01)
+
+Rule: look for a maintained tool before writing code. Reuse it, or write a short shell version if it does not work in Termux.
+
+| Tool | Repo | Licence | Last update | Use in adbc |
+|---|---|---|---|---|
+| UAD-ng (Universal Android Debloater Next Gen) | Universal-Debloater-Alliance/universal-android-debloater-next-generation | GPL-3.0 | 2026-11-28 | **Used.** Package list only (`lists/uad-ng.tsv`, Recommended + Advanced, Expert/Unsafe excluded). Refresh: `adbc debloat uad update` (needs `jq`, `curl`). The UAD GUI is not used (PC/USB). |
+| Battery Historian | google/battery-historian | not declared (NOASSERTION) | 2019-07-15, **archived** | **Not used** (archived). `adbc health` reads `dumpsys battery`/`batterystats` in shell. |
+| adb-wifi-qr | Pablo-Servisol/adb-wifi-qr (also GaneshPanwar/adb_wifi_qr) | MIT | 2026-10-26 | **Not used**: Windows tool. Pairing is done in shell (`adbc pair`, mDNS). QR scanning is not implemented. |
+| AMDH (Android Mobile Device Hardening) | A-YATTA/AMDH | GPL-3.0 | 2026-10-28 | **Not used**: hardening, not debloat or health. |
+
+Snapshot of `lists/uad-ng.tsv`: 4178 packages (3018 Recommended, 1160 Advanced) from the UAD-ng data file of 2026-11-28. The list is GPL-3.0, from the upstream project.
+
+## 12. New commands (session 2026-12-01)
+
+Every command that changes the phone shows a preview, asks for confirmation (`--yes` skips it), saves state before, and has an undo. Logs: `adbc log`.
+
+| Command | What it does | Undo |
+|---|---|---|
+| `adbc debloat uad preview [recommended\|advanced]` | Shows UAD packages installed on the phone (default: Recommended) | — |
+| `adbc debloat uad apply [recommended\|advanced]` | `pm uninstall -k --user 0` on those packages; state saved in `~/.adbc/state/` | `adbc debloat restore`, or `adbc app restore <pkg>` |
+| `adbc debloat uad update` | Rebuilds the list from upstream into `~/.adbc/uad-ng.tsv` | — |
+| `adbc health [report\|compare]` | Battery level, state, health, temperature, cycles and wear (if sysfs readable), heaviest apps, RAM hogs, storage. Each run saved in `~/.adbc/reports/` | — |
+| `adbc privacy scan` | User apps with location, camera, microphone or contacts granted | — |
+| `adbc privacy revoke <pkg> [perm...]` | `pm revoke` (runtime permissions only) | `adbc privacy restore` |
+| `adbc antipub on [host] / off / status` | Private DNS (default `dns.adguard-dns.com`); saves the original setting | `adbc antipub off` |
+| `adbc crash <pkg>` | Recent `logcat *:E` lines for that package | — |
+| `adbc pair` (no args) | mDNS finds `_adb-tls-pairing`, then asks for the 6-digit code | — |
+
+Never used: Expert/Unsafe UAD entries, root, anything under `/system`.
+

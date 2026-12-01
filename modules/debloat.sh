@@ -11,6 +11,8 @@ adbc debloat preview <list>          # what WOULD be disabled (default)
 adbc debloat apply <list>            # disable them (asks first)
 adbc debloat restore                 # undo everything adbc debloated
 adbc debloat carrier                 # find carrier bloat (Rogers, Bell, Telus...)
+adbc debloat uad [preview|apply] [recommended|advanced]   # UAD-ng list (default: preview, recommended)
+adbc debloat uad update             # refresh the UAD-ng list from upstream (needs jq, curl)
 <list> = file path, or name in lists/ (e.g. samsung-s23-safe)
 EOF
 }
@@ -96,6 +98,7 @@ cmd_debloat() {
     preview) debloat_run preview "${1:-}" ;;
     apply)   debloat_run apply "${1:-}" ;;
     restore) debloat_restore ;;
+    uad)     cmd_uad "$@" ;;
     carrier)
       run "pm list packages" | sed 's/^package://' | tr -d '\r' | grep -iE "$CARRIER_REGEX" ||
         info "no carrier packages found" ;;

@@ -14,9 +14,26 @@ export ADB_MDNS=1   # per Google's docs: make sure adb's mDNS discovery is on
 adb_t() { timeout "${ADBC_ADB_TIMEOUT:-8}" adb "$@" </dev/null; }
 
 cmd_pair() {
-  [ $# -ge 2 ] || die "usage: adbc pair <pair-port> <6-digit-code>
-  (Settings > Developer options > Wireless debugging > Pair device with pairing code)"
-  adb_t pair "127.0.0.1:$1" "$2"
+  local found target code
+  if [ $# -ge 2 ]; then
+    adb_t pair "127.0.0.1:$1" "$2"
+    return
+  fi
+  # No args: find the pairing service on the network (mDNS), then ask for the 6-digit code.
+  found=$(adb_t mdns services 2>/dev/null | awk '/_adb-tls-pairing/{print $NF}' | sort -u) || true
+  if [ -z "$found" ]; then
+    die "no pairing service found (mDNS).
+  - On the target phone: Developer options > Wireless debugging ON, same Wi-Fi, then 'Pair device with pairing code'
+  - Android 10 or older has no wireless debugging: with a PC and a cable run 'adb tcpip 5555', then 'adbc connect 5555'
+  - Or give port and code by hand: adbc pair <port> <code>"
+  fi
+  target=$(head -n1 <<<"$found")
+  [ "$(wc -l <<<"$found")" -gt 1 ] && warn "several pairing services found, using $target"
+  [ -t 0 ] || die "pairing needs a terminal to type the code (or: adbc pair <port> <code>)"
+  read -r -p "6-digit code shown on $target: " code
+  [[ $code =~ ^[0-9]{6}$ ]] || die "the code must be 6 digits"
+  info "pairing with $target"
+  adb_t pair "$target" "$code"
 }
 
 # try_connect host:port -> 0 on success, saves it

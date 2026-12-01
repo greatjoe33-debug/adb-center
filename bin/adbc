@@ -38,7 +38,11 @@ ADB Center — usage: adbc [command] [args] [--yes] [--backend=root|rish|adb]
   app ...                      adbc app help
   device ...                   adbc device help
   tweak ...                    adbc tweak help
-  debloat ...                  adbc debloat help
+  debloat ...                  adbc debloat help (includes: debloat uad)
+  health [report|compare]      battery, wear, heavy apps, RAM, storage (saved for before/after)
+  privacy scan|revoke|restore  apps using location/camera/mic/contacts (revoke is reversible)
+  antipub on [host]|off|status anti-ads via Private DNS (original setting restored by off)
+  crash <pkg>                  recent logcat errors for one app
   backup apks|settings|packages
   shell <command...>           run raw command with the best backend
   log                          show last 40 log lines
@@ -52,41 +56,58 @@ menu() {
   while true; do
     detect_backend
     clear 2>/dev/null || true
-    cat <<EOF
-${C_B}=== ADB Center ===${C_0}   backend: ${C_G}${ADBC_BACKEND}${C_0}
- 1) Status                 9) Preview debloat (S23 safe)
- 2) Connect wireless ADB  10) Apply debloat (S23 safe)
- 3) Pair (first time)     11) Restore debloated apps
- 4) Start Shizuku         12) Find carrier bloat
- 5) List user apps        13) Animation speed
- 6) Find app              14) Keep-alive (Termux/Shizuku/MacroDroid)
- 7) Disable app           15) Screenshot
- 8) Enable app            16) Backup APKs
- s) Shell command          q) Quit
+    echo "${C_B}=== ADB Center ===${C_0}   $(device_line 2>/dev/null | sed 's/^Appareil : //')"
+    cat <<'EOF'
+ Connexion
+  1) État de l'appareil          2) Connecter en sans fil
+  3) Appairer (premier coup)     4) Démarrer Shizuku
+ Applis
+  5) Lister les applis           6) Chercher une appli
+  7) Désactiver une appli        8) Réactiver une appli
+ Nettoyage (UAD-ng)
+  9) Aperçu (recommandé)        10) Appliquer (recommandé)
+ 11) Annuler tout le nettoyage  12) Aperçu (avancé)
+ Santé, vie privée, pub, diagnostic
+ 13) Rapport de santé           14) Comparer les deux derniers rapports
+ 15) Vie privée : scanner       16) Vie privée : retirer des accès
+ 17) Vie privée : tout rendre   18) Anti-pub : activer (DNS privé)
+ 19) Anti-pub : désactiver      20) Diagnostic d'une appli (crash)
+ Réglages
+ 21) Vitesse des animations     22) Maintien en activité
+ 23) Capture d'écran            24) Sauvegarder les APK
+  s) Commande shell              q) Quitter
 EOF
     local c; read -r -p "> " c || exit 0
     # Each action runs in a subshell so an error returns to the menu.
     (
       case $c in
         1) cmd_status ;;
-        2) cmd_connect "$(ask 'port (blank = auto)')" ;;
-        3) cmd_pair "$(ask 'pairing port')" "$(ask 'pairing code')" ;;
+        2) cmd_connect "$(ask 'port (vide = auto)')" ;;
+        3) cmd_pair ;;
         4) cmd_shizuku start ;;
         5) cmd_app list user | ${PAGER:-less} ;;
-        6) cmd_app find "$(ask 'search')" ;;
-        7) cmd_app disable "$(ask 'package')" ;;
-        8) cmd_app enable "$(ask 'package')" ;;
-        9) cmd_debloat preview samsung-s23-safe ;;
-        10) cmd_debloat apply samsung-s23-safe ;;
+        6) cmd_app find "$(ask 'recherche')" ;;
+        7) cmd_app disable "$(ask 'paquet')" ;;
+        8) cmd_app enable "$(ask 'paquet')" ;;
+        9) cmd_uad preview recommended ;;
+        10) cmd_uad apply recommended ;;
         11) cmd_debloat restore ;;
-        12) cmd_debloat carrier ;;
-        13) cmd_tweak anim "$(ask 'scale 0 / 0.5 / 1')" ;;
-        14) cmd_tweak keepalive ;;
-        15) cmd_device screenshot ;;
-        16) cmd_backup apks ;;
-        s|S) run "$(ask 'command')" ;;
+        12) cmd_uad preview advanced ;;
+        13) cmd_health report ;;
+        14) cmd_health compare ;;
+        15) cmd_privacy scan ;;
+        16) cmd_privacy revoke "$(ask 'paquet')" ;;
+        17) cmd_privacy restore ;;
+        18) cmd_antipub on ;;
+        19) cmd_antipub off ;;
+        20) cmd_crash "$(ask 'paquet')" ;;
+        21) cmd_tweak anim "$(ask 'échelle 0 / 0.5 / 1')" ;;
+        22) cmd_tweak keepalive ;;
+        23) cmd_device screenshot ;;
+        24) cmd_backup apks ;;
+        s|S) run "$(ask 'commande')" ;;
         q|Q|0) exit 0 ;;
-        *) warn "unknown option" ;;
+        *) warn "option inconnue" ;;
       esac
     ) || true
     [[ $c =~ ^[qQ0]$ ]] && exit 0
@@ -94,8 +115,19 @@ EOF
   done
 }
 
+# Prints the target device (brand, model, Android) so you always know which phone a command hits.
+device_line() {
+  detect_backend
+  if [ "$ADBC_BACKEND" = none ]; then echo "Appareil : aucun (lancez: adbc connect)"; return 0; fi
+  echo "Appareil : $(run 'getprop ro.product.brand' | tr -d '\r') $(run 'getprop ro.product.model' | tr -d '\r') | Android $(run 'getprop ro.build.version.release' | tr -d '\r') | backend $ADBC_BACKEND"
+}
+
 main() {
   local cmd=${1:-menu}; shift || true
+  case $cmd in
+    help|-h|--help|log|debloat|menu|"") ;;
+    *) ( device_line 2>/dev/null ) || true ;;
+  esac
   case $cmd in
     menu)       menu ;;
     status)     cmd_status ;;
@@ -110,6 +142,10 @@ main() {
     device)     cmd_device "$@" ;;
     tweak)      cmd_tweak "$@" ;;
     debloat)    cmd_debloat "$@" ;;
+    health)     cmd_health "$@" ;;
+    privacy)    cmd_privacy "$@" ;;
+    antipub)    cmd_antipub "$@" ;;
+    crash)      cmd_crash "$@" ;;
     backup)     cmd_backup "$@" ;;
     shell)      [ $# -gt 0 ] || die "usage: adbc shell <command>"; run "$*" ;;
     log)        tail -n 40 "$ADBC_HOME/logs/adbc.log" 2>/dev/null || info "no log yet" ;;
